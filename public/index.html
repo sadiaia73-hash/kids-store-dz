@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كيدز ستور الجزائر - Kids Store DZ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; scroll-behavior: smooth; }
+        .modal { display: none; }
+        .nav-link { cursor: pointer; position: relative; }
+        .nav-link::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -2px; left: 0; background: #4f46e5; transition: 0.3s; }
+        .nav-link:hover::after { width: 100%; }
+        .admin-only { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <!-- Header -->
+    <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-[100] shadow-sm p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="text-2xl font-black text-indigo-600 flex items-center gap-2 cursor-pointer" ondblclick="checkAdmin()">
+                <span>🌸</span> <span id="txt-logo">كيدز ستور</span>
+            </div>
+            
+            <div class="hidden md:flex gap-8 font-bold text-slate-600">
+                <div onclick="filterProducts('all')" class="nav-link" id="nav-all">الكل</div>
+                <div onclick="filterProducts('girls')" class="nav-link hover:text-pink-500" id="nav-girls">ملابس البنات</div>
+                <div onclick="filterProducts('boys')" class="nav-link hover:text-indigo-600" id="nav-boys">ملابس الأولاد</div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button onclick="toggleLang()" id="btn-lang" class="bg-slate-100 px-4 py-2 rounded-xl font-bold text-sm">Français</button>
+                <button onclick="showAdminOrders()" class="bg-indigo-600 text-white p-2 rounded-xl text-xs opacity-0 hover:opacity-100 transition">Orders</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="py-16 container mx-auto px-6 flex flex-col md:flex-row items-center gap-12">
+        <div class="md:w-1/2 text-right">
+            <h1 class="text-5xl md:text-7xl font-black mb-6 leading-tight" id="hero-h1">أفضل الملابس <br><span class="text-pink-500">لأطفال الجزائر</span></h1>
+            <p class="text-slate-500 text-xl mb-10" id="hero-p">توصيل سريع لـ 58 ولاية. جودة 100% قطن طبيعي.</p>
+            <button class="bg-indigo-600 text-white px-10 py-4 rounded-2xl font-black shadow-xl shadow-indigo-200 hover:scale-105 transition">ابدأ التسوق</button>
+        </div>
+        <div class="md:w-1/2">
+            <img src="https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?w=600" class="rounded-[40px] shadow-2xl rotate-2 hover:rotate-0 transition duration-700">
+        </div>
+    </header>
+
+    <!-- Products Grid -->
+    <section class="container mx-auto px-6 py-12">
+        <h2 class="text-3xl font-black mb-12 border-r-8 border-indigo-600 pr-4" id="txt-featured">العروض المميزة 🔥</h2>
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- المنتجات تظهر هنا من localStorage -->
+        </div>
+    </section>
+
+    <!-- Checkout Modal -->
+    <div id="modal-checkout" class="modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1000] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xl rounded-[35px] p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal()" class="absolute top-6 left-6 text-slate-400 hover:text-red-500 text-2xl">✕</button>
+            <h2 class="text-2xl font-black mb-6" id="txt-confirm">تأكيد الطلب 🛍️</h2>
+            
+            <form id="order-form" class="space-y-4">
+                <div id="product-summary" class="bg-indigo-50 p-4 rounded-2xl flex gap-4 items-center mb-6"></div>
+                
+                <input type="tel" id="form-phone" required placeholder="رقم الهاتف (05/06/07)" class="w-full p-4 rounded-2xl border-2 border-slate-100 outline-none focus:border-indigo-600 transition">
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <select id="form-wilaya" onchange="calcDelivery()" required class="w-full p-4 rounded-2xl border-2 border-slate-100 bg-white outline-none focus:border-indigo-600 transition">
+    <option value="">اختر الولاية</option>
+    <option value="01-Adrar" data-fee="900">01 - Adrar - أدرار</option>
+    <option value="02-Chlef" data-fee="500">02 - Chlef - الشلف</option>
+    <option value="03-Laghouat" data-fee="600">03 - Laghouat - الأغواط</option>
+    <option value="04-Oum El Bouaghi" data-fee="500">04 - Oum El Bouaghi - أم البواقي</option>
+    <option value="05-Batna" data-fee="500">05 - Batna - باتنة</option>
+    <option value="06-Bejaia" data-fee="500">06 - Bejaia - بجاية</option>
+    <option value="07-Biskra" data-fee="600">07 - Biskra - بسكرة</option>
+    <option value="08-Bechar" data-fee="800">08 - Bechar - بشار</option>
+    <option value="09-Blida" data-fee="350">09 - Blida - البليدة</option>
+    <option value="10-Bouira" data-fee="400">10 - Bouira - البويرة</option>
+    <option value="11-Tamanrasset" data-fee="1000">11 - Tamanrasset - تمنراست</option>
+    <option value="12-Tebessa" data-fee="550">12 - Tebessa - تبسة</option>
+    <option value="13-Tlemcen" data-fee="550">13 - Tlemcen - تلمسان</option>
+    <option value="14-Tiaret" data-fee="500">14 - Tiaret - تيارت</option>
+    <option value="15-Tizi Ouzou" data-fee="400">15 - Tizi Ouzou - تيزي وزو</option>
+    <option value="16-Alger" data-fee="300">16 - Alger - الجزائر العاصمة</option>
+    <option value="17-Djelfa" data-fee="550">17 - Djelfa - الجلفة</option>
+    <option value="18-Jijel" data-fee="500">18 - Jijel - جيجل</option>
+    <option value="19-Setif" data-fee="450">19 - Setif - سطيف</option>
+    <option value="20-Saida" data-fee="550">20 - Saida - سعيدة</option>
+    <option value="21-Skikda" data-fee="500">21 - Skikda - سكيكدة</option>
+    <option value="22-Sidi Bel Abbes" data-fee="550">22 - Sidi Bel Abbes - سيدي بلعباس</option>
+    <option value="23-Annaba" data-fee="500">23 - Annaba - عنابة</option>
+    <option value="24-Guelma" data-fee="500">24 - Guelma - قالمة</option>
+    <option value="25-Constantine" data-fee="450">25 - Constantine - قسنطينة</option>
+    <option value="26-Medea" data-fee="400">26 - Medea - المدية</option>
+    <option value="27-Mostaganem" data-fee="500">27 - Mostaganem - مستغانم</option>
+    <option value="28-M'Sila" data-fee="500">28 - M'Sila - المسيلة</option>
+    <option value="29-Mascara" data-fee="550">29 - Mascara - معسكر</option>
+    <option value="30-Ouargla" data-fee="700">30 - Ouargla - ورقلة</option>
+    <option value="31-Oran" data-fee="500">31 - Oran - وهران</option>
+    <option value="32-El Bayadh" data-fee="700">32 - El Bayadh - البيض</option>
+    <option value="33-Illizi" data-fee="1000">33 - Illizi - إليزي</option>
+    <option value="34-Bordj Bou Arreridj" data-fee="450">34 - Bordj Bou Arreridj - برج بوعريريج</option>
+    <option value="35-Boumerdes" data-fee="350">35 - Boumerdes - بومرداس</option>
+    <option value="36-El Tarf" data-fee="550">36 - El Tarf - الطارف</option>
+    <option value="37-Tindouf" data-fee="1000">37 - Tindouf - تندوف</option>
+    <option value="38-Tissemsilt" data-fee="500">38 - Tissemsilt - تسمسيلت</option>
+    <option value="39-El Oued" data-fee="700">39 - El Oued - الوادي</option>
+    <option value="40-Khenchela" data-fee="550">40 - Khenchela - خنشلة</option>
+    <option value="41-Souk Ahras" data-fee="550">41 - Souk Ahras - سوق أهراس</option>
+    <option value="42-Tipaza" data-fee="350">42 - Tipaza - تيبازة</option>
+    <option value="43-Mila" data-fee="500">43 - Mila - ميلة</option>
+    <option value="44-Ain Defla" data-fee="450">44 - Ain Defla - عين الدفلى</option>
+    <option value="45-Naama" data-fee="700">45 - Naama - النعامة</option>
+    <option value="46-Ain Temouchent" data-fee="550">46 - Ain Temouchent - عين تموشنت</option>
+    <option value="47-Ghardaia" data-fee="700">47 - Ghardaia - غرداية</option>
+    <option value="48-Relizane" data-fee="500">48 - Relizane - غليزان</option>
+    <!-- الولايات الـ 10 الجديدة -->
+    <option value="49-Timimoun" data-fee="900">49 - Timimoun - تيميمون</option>
+    <option value="50-Bordj Badji Mokhtar" data-fee="1100">50 - Bordj Badji Mokhtar - برج باجي مختار</option>
+    <option value="51-Ouled Djellal" data-fee="600">51 - Ouled Djellal - أولاد جلال</option>
+    <option value="52-Beni Abbes" data-fee="900">52 - Beni Abbes - بني عباس</option>
+    <option value="53-In Salah" data-fee="1000">53 - In Salah - عين صالح</option>
+    <option value="54-In Guezzam" data-fee="1100">54 - In Guezzam - عين قزام</option>
+    <option value="55-Touggourt" data-fee="700">55 - Touggourt - تقرت</option>
+    <option value="56-Djanet" data-fee="1100">56 - Djanet - جانت</option>
+    <option value="57-El M'Ghair" data-fee="700">57 - El M'Ghair - المغير</option>
+    <option value="58-El Meniaa" data-fee="800">58 - El Meniaa - المنيعة</option>
+</select>
+                    <input type="text" id="form-baladiya" required placeholder="البلدية" class="w-full p-4 rounded-2xl border-2 border-slate-100 outline-none">
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl flex gap-4">
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="del-type" value="home" checked onchange="calcDelivery()" class="hidden peer">
+                        <div class="p-3 text-center rounded-xl border-2 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 transition">المنزل</div>
+                    </label>
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="del-type" value="office" onchange="calcDelivery()" class="hidden peer">
+                        <div class="p-3 text-center rounded-xl border-2 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 transition">المكتب</div>
+                    </label>
+                </div>
+
+                <div class="bg-indigo-600 text-white p-6 rounded-2xl space-y-2">
+                    <div class="flex justify-between"><span>سعر المنتج:</span> <span id="val-price">0</span> DA</div>
+                    <div class="flex justify-between"><span>التوصيل:</span> <span id="val-delivery">0</span> DA</div>
+                    <div class="flex justify-between text-xl font-black border-t pt-2 mt-2"><span>الإجمالي:</span> <span id="val-total">0</span> DA</div>
+                </div>
+
+                <button type="submit" class="w-full bg-green-500 text-white py-5 rounded-2xl font-black text-xl hover:bg-green-600 transition shadow-lg">تأكيد الطلب</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Section (Orders) -->
+    <section id="admin-orders" class="admin-only container mx-auto px-6 py-20">
+        <h2 class="text-3xl font-black mb-8">قائمة الطلبات الجديدة 📋</h2>
+        <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+            <table class="w-full text-right border-collapse">
+                <thead class="bg-slate-800 text-white">
+                    <tr>
+                        <th class="p-4">المنتج</th>
+                        <th class="p-4">الهاتف</th>
+                        <th class="p-4">العنوان</th>
+                        <th class="p-4">النوع</th>
+                        <th class="p-4">الإجمالي</th>
+                        <th class="p-4">التاريخ</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- AI Floating Icon -->
+    <div class="fixed bottom-6 right-6 z-[100]">
+        <button class="bg-indigo-600 text-white p-5 rounded-3xl shadow-2xl hover:rotate-12 transition transform">🤖</button>
+    </div>
+
+    <script>
+        const ADMIN_PASS = "123";
+        let currentLang = 'ar';
+        let currentCat = 'all';
+        let selectedProduct = null;
+
+        // منتجات تجريبية (يتم تعديلها من لوحة الإدارة في المشروع السابق)
+        let products = JSON.parse(localStorage.getItem('myProducts')) || [
+            { id: 1, nameAr: 'فستان الربيع', nameFr: 'Robe de Printemps', price: 3500, img: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?w=400', cat: 'girls', desc: '100% قطن طبيعي' },
+            { id: 2, nameAr: 'طقم كاجوال للأولاد', nameFr: 'Ensemble Garçon', price: 4200, img: 'https://images.unsplash.com/photo-1519457431-7571f0181e42?w=400', cat: 'boys', desc: '100% قطن مريح' }
+        ];
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.filter(p => currentCat === 'all' || p.cat === currentCat).map(p => `
+                <div class="bg-white p-4 rounded-[35px] shadow-sm hover:shadow-xl transition group">
+                    <div class="relative overflow-hidden rounded-[25px] h-72 mb-4">
+                        <img src="${p.img}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                    <h3 class="text-lg font-bold">${currentLang === 'ar' ? p.nameAr : p.nameFr}</h3>
+                    <p class="text-green-600 text-xs font-bold">${p.desc}</p>
+                    <div class="flex justify-between items-center mt-4">
+                        <span class="text-indigo-600 font-black text-xl">${p.price} DA</span>
+                        <button onclick='openCheckout(${JSON.stringify(p)})' class="bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-bold">طلب</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openCheckout(product) {
+            selectedProduct = product;
+            document.getElementById('modal-checkout').style.display = 'flex';
+            document.getElementById('product-summary').innerHTML = `
+                <img src="${product.img}" class="w-16 h-16 rounded-xl object-cover">
+                <div><p class="font-bold">${product.nameAr}</p><p class="text-sm">${product.price} DA</p></div>
+            `;
+            calcDelivery();
+        }
+
+        function calcDelivery() {
+            if(!selectedProduct) return;
+            const wilaya = document.getElementById('form-wilaya');
+            const fee = parseInt(wilaya.options[wilaya.selectedIndex].getAttribute('data-fee')) || 0;
+            const type = document.querySelector('input[name="del-type"]:checked').value;
+            const finalFee = type === 'office' ? Math.max(0, fee - 200) : fee;
+            
+            const total = selectedProduct.price + finalFee;
+            document.getElementById('val-price').innerText = selectedProduct.price;
+            document.getElementById('val-delivery').innerText = finalFee;
+            document.getElementById('val-total').innerText = total;
+        }
+
+        document.getElementById('order-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                productName: selectedProduct.nameAr,
+                price: selectedProduct.price,
+                phone: document.getElementById('form-phone').value,
+                wilaya: document.getElementById('form-wilaya').value,
+                baladiya: document.getElementById('form-baladiya').value,
+                deliveryType: document.querySelector('input[name="del-type"]:checked').value,
+                deliveryFee: parseInt(document.getElementById('val-delivery').innerText),
+                totalPrice: parseInt(document.getElementById('val-total').innerText)
+            };
+
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                if(res.ok) {
+                    alert("تم إرسال طلبك! سنتصل بك للتأكيد 📞");
+                    closeModal();
+                }
+            } catch(e) { alert("خطأ في الاتصال بالسيرفر!"); }
+        };
+
+        async function showAdminOrders() {
+            if(prompt("كلمة المرور:") !== ADMIN_PASS) return;
+            document.getElementById('admin-orders').style.display = 'block';
+            const res = await fetch('/api/admin/orders');
+            const orders = await res.json();
+            document.getElementById('orders-tbody').innerHTML = orders.map(o => `
+                <tr class="border-b text-sm">
+                    <td class="p-4 font-bold">${o.productName}</td>
+                    <td class="p-4 text-indigo-600">${o.phone}</td>
+                    <td class="p-4">${o.wilaya} - ${o.baladiya}</td>
+                    <td class="p-4">${o.deliveryType === 'home' ? '🏠 منزل' : '🏢 مكتب'}</td>
+                    <td class="p-4 font-black">${o.totalPrice} DA</td>
+                    <td class="p-4 text-[10px] text-slate-400">${new Date(o.date).toLocaleString()}</td>
+                </tr>
+            `).join('');
+            window.scrollTo({top: document.getElementById('admin-orders').offsetTop, behavior:'smooth'});
+        }
+
+        function closeModal() { document.getElementById('modal-checkout').style.display = 'none'; }
+        function filterProducts(cat) { currentCat = cat; renderProducts(); }
+        
+        function toggleLang() {
+            currentLang = currentLang === 'ar' ? 'fr' : 'ar';
+            document.getElementById('main-html').dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('btn-lang').innerText = currentLang === 'ar' ? 'Français' : 'العربية';
+            // تغيير نصوص بسيطة للتجربة
+            if(currentLang === 'fr') {
+                document.getElementById('nav-girls').innerText = "Filles";
+                document.getElementById('nav-boys').innerText = "Garçons";
+                document.getElementById('txt-featured').innerText = "Produits Vedettes 🔥";
+            } else {
+                location.reload();
+            }
+            renderProducts();
+        }
+
+        renderProducts();
+    </script>
+</body>
+</html>
