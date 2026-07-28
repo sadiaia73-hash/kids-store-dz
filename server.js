@@ -9,8 +9,7 @@ app.use(cors());
 app.use(express.static('public'));
 
 // رابط MongoDB Atlas (يجب تغييره عند الرفع للسحابة)
-const MONGO_URI = process.env.MONGODB_URI ||'mongodb://sadiaia73_db_user:zxUDtUSEAZ9D96Mv@ac-rqsxput-shard-00-00.kex18yf.mongodb.net:27017,ac-rqsxput-shard-00-01.kex18yf.mongodb.net:27017,ac-rqsxput-shard-00-02.kex18yf.mongodb.net:27017/?ssl=true&replicaSet=atlas-9bz9l9-shard-0&authSource=admin&appName=ClusterKidsStore';
-
+const MONGO_URI = process.env.MONGO_URI;
 mongoose.connect(MONGO_URI)
     .then(() => console.log("Connected to MongoDB Atlas ✅"))
     .catch(e => console.log("Error ❌", e));
